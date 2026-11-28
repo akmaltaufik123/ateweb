@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <title>Login — Customer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://akmaltaufikenterprise.my/css/styles.css">
+</head>
+<body class="radial-bg">
+  <main class="auth-body">
+    <div class="auth-card auth-card-split">
+      <div class="auth-left">
+        <h1>Login</h1>
+        <p class="muted">Sign in to your customer portal.</p>
+
+        <form id="login-form" method="post" novalidate>
+          <div class="hp-field" aria-hidden="true"><input type="text" id="lg-hp" tabindex="-1" autocomplete="off"></div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="you@email.com" required>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="••••••••" required>
+          </div>
+          <p id="form-error" class="form-error"></p>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Login</button>
+        </form>
+
+        <p class="auth-switch">No account? <a href="register.html">Register now</a></p>
+        <p class="auth-switch"><a href="index.html">&larr; Back to homepage</a></p>
+      </div>
+
+      <div class="auth-right">
+        <div class="auth-right-inner">
+          <img src="https://plain-apac-prod-public.komododecks.com/202608/12/3HS3RGiBnGa12S29398i/image.png" alt="Logo" class="auth-logo">
+          <h2>Akmal Taufik Enterprise</h2>
+          <p class="muted">Server &middot; Rack Server &middot; WiFi &middot; CCTV &middot; Computers</p>
+          <p class="auth-right-sub">Customer Portal — Book, request services, and register for classes in one place.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" integrity="sha384-gnyZit14c5lnGcarmA166QQjjJXpucw25ogZXuwH3HxxY904zHkBqmxVpelsPorb" crossorigin="anonymous"></script>
+  <script src="https://akmaltaufikenterprise.my/js/supabase-config.js"></script>
+  <script src="https://akmaltaufikenterprise.my/js/portal.js"></script>
+  <script src="https://akmaltaufikenterprise.my/js/customize.js"></script>
+  <script>
+    (function () {
+      var errorBox = document.getElementById("form-error");
+      var form = document.getElementById("login-form");
+      
+      if (!window.portal || !window.portal.supabase) {
+        errorBox.textContent = "Login is not configured. Contact the administrator.";
+        errorBox.hidden = false;
+      }
+      
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (document.getElementById("lg-hp").value) return;
+        
+        var email = document.getElementById("email").value.trim().toLowerCase();
+        var password = document.getElementById("password").value;
+        
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !password) {
+          errorBox.textContent = "Please enter a valid email and password.";
+          errorBox.hidden = false;
+          return;
+        }
+        
+        var btn = form.querySelector("button[type=submit]");
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+        
+        try {
+          var res = await window.portal.supabase.auth.signInWithPassword({ 
+            email: email, 
+            password: password 
+          });
+          
+          if (res.error) {
+            errorBox.textContent = "Sign-in was unsuccessful. Check your details and try again.";
+            errorBox.hidden = false;
+            return;
+          }
+          
+          // Check if user is admin
+          var user = res.data.user;
+          var isAdmin = user && user.user_metadata && user.user_metadata.is_admin;
+          
+          // Redirect based on role
+          if (isAdmin) {
+            window.location.href = "admin-dashboard.html";
+          } else {
+            window.location.href = "dashboard.html";
+          }
+        } catch (err) {
+          errorBox.textContent = "An error occurred. Please try again.";
+          errorBox.hidden = false;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Login";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

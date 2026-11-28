@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <title>Admin Dashboard — Customer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://akmaltaufikenterprise.my/css/styles.css">
+</head>
+<body class="radial-bg">
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="https://plain-apac-prod-public.komododecks.com/202608/12/3HS3RGiBnGa12S29398i/image.png" alt="Logo" class="logo-img">
+      </a>
+      <nav class="nav-links">
+        <a href="admin-dashboard.html" class="active">Admin Dashboard</a>
+        <a href="#" id="logout-btn">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 60px 24px;">
+    <div class="dashboard-header">
+      <h1>Admin Dashboard</h1>
+      <p class="muted" id="admin-email">Loading...</p>
+    </div>
+
+    <div class="admin-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-top: 40px;">
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 2.5rem; font-weight: 700; color: #dc2626;">0</div>
+        <p class="muted">Total Users</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 2.5rem; font-weight: 700; color: #dc2626;">0</div>
+        <p class="muted">Active Services</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 2.5rem; font-weight: 700; color: #dc2626;">0</div>
+        <p class="muted">Class Registrations</p>
+      </div>
+    </div>
+
+    <div class="admin-section" style="margin-top: 60px;">
+      <h2 style="margin-bottom: 24px;">User Management</h2>
+      <div class="card">
+        <h3>Registered Users</h3>
+        <p class="muted" style="margin-top: 12px;">View and manage all registered customer accounts.</p>
+        <div id="users-list" style="margin-top: 24px;">
+          <p class="muted">Loading users...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-section" style="margin-top: 40px;">
+      <h2 style="margin-bottom: 24px;">Service Requests</h2>
+      <div class="card">
+        <h3>Pending Requests</h3>
+        <p class="muted" style="margin-top: 12px;">Review and process customer service requests.</p>
+        <div id="requests-list" style="margin-top: 24px;">
+          <p class="muted">No pending requests.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-info" style="margin-top: 60px; padding: 32px; background: rgba(220, 38, 38, 0.05); border: 1px solid rgba(220, 38, 38, 0.2); border-radius: 12px;">
+      <h3 style="color: #dc2626; margin-bottom: 12px;">Admin Access</h3>
+      <p class="muted">You have administrator access to the customer portal. From here you can manage users, view service requests, and oversee class registrations.</p>
+      <p class="muted" style="margin-top: 12px;">For technical support, contact <a href="mailto:akmaltaufik.business@gmail.com" style="color: #dc2626;">akmaltaufik.business@gmail.com</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Server & rack server | WiFi & CCTV | Network cables | Computers & laptops | Computer & AI classes</p>
+      <p class="slogan-mini">FAST - PROFESSIONAL - TRUSTED</p>
+      <p class="muted">&copy; 2026 All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" integrity="sha384-gnyZit14c5lnGcarmA166QQjjJXpucw25ogZXuwH3HxxY904zHkBqmxVpelsPorb" crossorigin="anonymous"></script>
+  <script src="https://akmaltaufikenterprise.my/js/supabase-config.js"></script>
+  <script src="https://akmaltaufikenterprise.my/js/portal.js"></script>
+  <script>
+    (async function() {
+      // Check if user is logged in and is admin
+      var session = await window.portal.supabase.auth.getSession();
+      
+      if (!session.data.session) {
+        window.location.href = "login.html";
+        return;
+      }
+      
+      var user = session.data.session.user;
+      var isAdmin = user && user.user_metadata && user.user_metadata.is_admin;
+      
+      if (!isAdmin) {
+        // Not an admin, redirect to regular dashboard
+        window.location.href = "dashboard.html";
+        return;
+      }
+      
+      // Display admin email
+      document.getElementById("admin-email").textContent = "Admin: " + user.email;
+      
+      // Logout handler
+      document.getElementById("logout-btn").addEventListener("click", async function(e) {
+        e.preventDefault();
+        await window.portal.supabase.auth.signOut();
+        window.location.href = "index.html";
+      });
+      
+      // Load users list (placeholder - would need actual Supabase query)
+      var usersList = document.getElementById("users-list");
+      usersList.innerHTML = '<p class="muted">User management interface coming soon. Contact support for user inquiries.</p>';
+    })();
+  </script>
+</body>
+</html>

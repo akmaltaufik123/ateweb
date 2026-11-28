@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <title>Register — Customer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://akmaltaufikenterprise.my/css/styles.css">
+</head>
+<body class="radial-bg">
+  <main class="auth-body">
+    <div class="auth-card">
+      <a href="index.html" class="brand auth-brand">
+        <img src="https://plain-apac-prod-public.komododecks.com/202608/12/3HS3RGiBnGa12S29398i/image.png" alt="Logo" class="logo-img">
+      </a>
+      <h1>Register Account</h1>
+      <p class="muted">Create a free customer portal account.</p>
+
+      <form id="register-form" method="post" novalidate>
+        <div class="hp-field" aria-hidden="true"><input type="text" id="rg-hp" tabindex="-1" autocomplete="off"></div>
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="Your name" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="you@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Minimum 8 characters" minlength="8" required>
+        </div>
+        <p id="form-error" class="form-error"></p>
+        <button type="submit" class="btn btn-primary btn-block">Register</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="login.html">Login</a></p>
+      <p class="auth-switch"><a href="index.html">&larr; Back to homepage</a></p>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" integrity="sha384-gnyZit14c5lnGcarmA166QQjjJXpucw25ogZXuwH3HxxY904zHkBqmxVpelsPorb" crossorigin="anonymous"></script>
+  <script src="https://akmaltaufikenterprise.my/js/supabase-config.js"></script>
+  <script src="https://akmaltaufikenterprise.my/js/portal.js"></script>
+  <script src="https://akmaltaufikenterprise.my/js/customize.js"></script>
+  <script>
+    (function () {
+      var errorBox = document.getElementById("form-error");
+      var form = document.getElementById("register-form");
+      
+      if (!window.portal || !window.portal.supabase) {
+        errorBox.textContent = "Registration is not configured. Contact the administrator.";
+        errorBox.hidden = false;
+      }
+      
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (document.getElementById("rg-hp").value) return;
+        
+        var p = window.portal;
+        var name = p.sanitize ? p.sanitize(document.getElementById("name").value, 60) : document.getElementById("name").value.trim();
+        var email = document.getElementById("email").value.trim().toLowerCase();
+        var password = document.getElementById("password").value;
+        
+        if (password.length < 8) {
+          errorBox.textContent = "Password must be at least 8 characters.";
+          errorBox.hidden = false;
+          return;
+        }
+        
+        if (name.length < 2 || !/^[A-Za-z\u00C0-\u024F' .-]+$/.test(name)) {
+          errorBox.textContent = "Please enter a valid full name (letters only).";
+          errorBox.hidden = false;
+          return;
+        }
+        
+        if (!p.isValidEmail || !p.isValidEmail(email)) {
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+            errorBox.textContent = "Invalid email format.";
+            errorBox.hidden = false;
+            return;
+          }
+        }
+        
+        if (password.length < 6 || password.length > 72) {
+          errorBox.textContent = "Password must be between 6 and 72 characters.";
+          errorBox.hidden = false;
+          return;
+        }
+        
+        var submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Registering...";
+        
+        try {
+          var res = await window.portal.supabase.auth.signUp({
+            email: email,
+            password: password,
+            options: { data: { full_name: name } }
+          });
+          
+          if (res.error) {
+            errorBox.textContent = "Registration was unsuccessful. Check your details and try again.";
+            errorBox.hidden = false;
+            return;
+          }
+          
+          if (res.data.session) {
+            window.location.href = "dashboard.html";
+          } else {
+            errorBox.className = "alert ok";
+            errorBox.textContent = "Registration successful! Please verify your email before logging in.";
+            errorBox.hidden = false;
+          }
+        } catch (err) {
+          errorBox.textContent = "An error occurred. Please try again.";
+          errorBox.hidden = false;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Register";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

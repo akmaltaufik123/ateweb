@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <title>Dashboard — Customer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://akmaltaufikenterprise.my/css/styles.css">
+</head>
+<body class="radial-bg">
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="https://plain-apac-prod-public.komododecks.com/202608/12/3HS3RGiBnGa12S29398i/image.png" alt="Logo" class="logo-img">
+      </a>
+      <nav class="nav-links">
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="#" id="logout-btn">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 60px 24px;">
+    <div class="dashboard-header">
+      <h1>Welcome to Your Dashboard</h1>
+      <p class="muted" id="user-email">Loading...</p>
+    </div>
+
+    <div class="dashboard-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 40px;">
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <h3>My Services</h3>
+        <p>View and manage your service requests and bookings.</p>
+        <a href="#" class="btn btn-outline btn-sm" style="margin-top: 16px;">View Services</a>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📅</div>
+        <h3>My Classes</h3>
+        <p>Check your registered classes and schedule.</p>
+        <a href="#" class="btn btn-outline btn-sm" style="margin-top: 16px;">View Classes</a>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">💬</div>
+        <h3>Support</h3>
+        <p>Need help? Contact our support team.</p>
+        <a href="https://wa.me/60189451570" class="btn btn-outline btn-sm" target="_blank" style="margin-top: 16px;">Contact Support</a>
+      </div>
+    </div>
+
+    <div class="dashboard-info" style="margin-top: 60px; padding: 32px; background: rgba(220, 38, 38, 0.05); border: 1px solid rgba(220, 38, 38, 0.2); border-radius: 12px;">
+      <h3 style="color: #dc2626; margin-bottom: 12px;">Account Information</h3>
+      <p class="muted">You are logged in to the customer portal. From here you can manage your services, view your class registrations, and contact support.</p>
+      <p class="muted" style="margin-top: 12px;">For any questions or issues, please contact us at <a href="mailto:akmaltaufik.business@gmail.com" style="color: #dc2626;">akmaltaufik.business@gmail.com</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Server & rack server | WiFi & CCTV | Network cables | Computers & laptops | Computer & AI classes</p>
+      <p class="slogan-mini">FAST - PROFESSIONAL - TRUSTED</p>
+      <p class="muted">&copy; 2026 All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" integrity="sha384-gnyZit14c5lnGcarmA166QQjjJXpucw25ogZXuwH3HxxY904zHkBqmxVpelsPorb" crossorigin="anonymous"></script>
+  <script src="https://akmaltaufikenterprise.my/js/supabase-config.js"></script>
+  <script src="https://akmaltaufikenterprise.my/js/portal.js"></script>
+  <script>
+    (async function() {
+      // Check if user is logged in
+      var session = await window.portal.supabase.auth.getSession();
+      
+      if (!session.data.session) {
+        window.location.href = "login.html";
+        return;
+      }
+      
+      // Display user email
+      var user = session.data.session.user;
+      document.getElementById("user-email").textContent = "Logged in as: " + user.email;
+      
+      // Logout handler
+      document.getElementById("logout-btn").addEventListener("click", async function(e) {
+        e.preventDefault();
+        await window.portal.supabase.auth.signOut();
+        window.location.href = "index.html";
+      });
+    })();
+  </script>
+</body>
+</html>
